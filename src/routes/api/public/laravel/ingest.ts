@@ -17,19 +17,19 @@ export const Route = createFileRoute("/api/public/laravel/ingest")({
         let res: { error: { message: string } | null };
         switch (parsed.type) {
           case "events":
-            res = await supabaseAdmin.from("security_events").upsert(parsed.items.map((e) => ({ ...e, status: e.status ?? "new", details: (e.details ?? {}) as never })), { onConflict: "external_id" });
+            res = await supabaseAdmin.from("security_events").upsert(parsed.items.map((e) => ({ ...e, status: e.status ?? "new", details: (e.details ?? {}) as never })) as never, { onConflict: "external_id" });
             break;
           case "agent_status":
             res = await supabaseAdmin.from("security_agents").upsert(parsed.items.map((a) => ({ ...a, heartbeat_at: new Date().toISOString() })) as never, { onConflict: "code", ignoreDuplicates: false });
             break;
           case "agent_run":
-            res = await supabaseAdmin.from("agent_runs").insert(parsed.items);
+            res = await supabaseAdmin.from("agent_runs").insert(parsed.items as never);
             break;
           case "backup":
-            res = await supabaseAdmin.from("backup_jobs").insert(parsed.items);
+            res = await supabaseAdmin.from("backup_jobs").insert(parsed.items as never);
             break;
           case "health":
-            res = await supabaseAdmin.from("health_checks").upsert(parsed.items.map((h) => ({ ...h, checked_at: new Date().toISOString() })), { onConflict: "component" });
+            res = await supabaseAdmin.from("health_checks").upsert(parsed.items.map((h) => ({ ...h, checked_at: new Date().toISOString() })) as never, { onConflict: "component" });
             break;
         }
         if (res.error) { console.error("ingest", parsed.type, res.error.message); return Response.json({ error: "store_failed" }, { status: 500 }); }
